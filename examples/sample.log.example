@@ -1,0 +1,6 @@
+2026-12-14T10:22:30Z INFO service started
+2026-12-14T10:23:02Z ERROR database connection failed: TimeoutError after 30 seconds
+  at Database.connect (db.py:42)
+2026-12-14T10:23:31Z ERROR database connection failed: TimeoutError after 45 seconds
+2026-12-14T10:24:05Z WARNING retries nearly exhausted for worker-7
+{"timestamp":"2026-12-14T10:25:00Z","level":"CRITICAL","message":"payment queue unavailable"}
