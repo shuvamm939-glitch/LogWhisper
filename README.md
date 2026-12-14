@@ -10,30 +10,36 @@ Everything runs locally. No accounts, no external services, and no log data sent
 
 **Requirements:** Python 3.10+
 
-Clone the repository and install it:
+Clone the repository and install it (or run the module directly from the checkout):
 
 ```bash
 git clone <repository-url>
 cd LogWhisper
-python -m pip install .
+python -m pip install -e .
 ```
 
 Run it against a log file:
 
 ```bash
-logwhisper examples/sample.log.example
+python -m logwhisper examples/sample.log.example
 ```
 
-You can also run it directly without installing the CLI command:
+On Windows PowerShell, this command works without adding Python's Scripts folder
+to `PATH`:
 
 ```bash
-python -m logwhisper.cli PATH
+py -m logwhisper .\examples\sample.log.example
 ```
+
+Replace the example with the path to your actual log. `PATH` in the syntax
+below is a placeholder, not a literal filename. The `logwhisper` command is
+also installed by pip, but may require adding Python's user `Scripts` folder to
+`PATH`; `python -m logwhisper` avoids that requirement.
 
 ## Usage
 
 ```text
-logwhisper PATH [--recursive] [--severity LEVEL] [--keyword TEXT]
+python -m logwhisper PATH [--recursive] [--severity LEVEL] [--keyword TEXT]
                 [--error-type NAME] [--from-date YYYY-MM-DD]
                 [--to-date YYYY-MM-DD] [--format txt|json|html] [-o FILE]
 ```
@@ -42,22 +48,22 @@ A few examples:
 
 ```bash
 # Scan a single log file
-logwhisper app.log
+python -m logwhisper app.log
 
 # Scan a directory and include its subdirectories
-logwhisper ./logs --recursive
+python -m logwhisper ./logs --recursive
 
 # Show only errors from a particular date
-logwhisper app.log --severity error --from-date 2026-01-01
+python -m logwhisper app.log --severity error --from-date 2026-01-01
 
 # Find a particular exception
-logwhisper app.log --error-type TimeoutError
+python -m logwhisper app.log --error-type TimeoutError
 
 # Export results as JSON
-logwhisper app.log --format json -o report.json
+python -m logwhisper app.log --format json -o report.json
 
 # Generate an HTML report
-logwhisper app.log --format html -o report.html
+python -m logwhisper app.log --format html -o report.html
 ```
 
 Severity and keyword filters can be used together. Severity can also be specified multiple times.
