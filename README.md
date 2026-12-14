@@ -156,6 +156,7 @@ To run the tests:
 
 ```bash
 python -m unittest discover -s tests
+python -m logwhisper.web
 ```
 
 To check code quality:
