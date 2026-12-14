@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="color-scheme" content="dark light">
+  <title>{% block title %}{{ app_name }}{% endblock %} · LogWhisper</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <div class="app-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="{{ url_for('dashboard') }}" aria-label="LogWhisper overview">
+        <span class="brand-mark">LW</span>
+        <span class="brand-name">LogWhisper</span>
+        <span class="brand-version">LOCAL</span>
+      </a>
+      <div class="workspace-switcher">
+        <span class="workspace-dot"></span>
+        <span class="workspace-label">Local workspace</span>
+      </div>
+      <div class="nav-caption">WORKSPACE</div>
+      <nav class="primary-nav">
+        <a class="nav-link {% if current_page == 'overview' %}active{% endif %}" href="{{ url_for('dashboard') }}"><span class="nav-glyph">◫</span><span>Overview</span></a>
+        <a class="nav-link {% if current_page == 'analyze' %}active{% endif %}" href="{{ url_for('analyze_page') }}"><span class="nav-glyph">＋</span><span>Analyze logs</span></a>
+        <a class="nav-link {% if current_page == 'explorer' %}active{% endif %}" href="{{ url_for('explorer') }}"><span class="nav-glyph">⌕</span><span>Error explorer</span></a>
+        <a class="nav-link {% if current_page == 'reports' %}active{% endif %}" href="{{ url_for('reports_page') }}"><span class="nav-glyph">▤</span><span>Reports</span></a>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-note"><span class="local-indicator"></span>Analysis stays on this device</div>
+      <a class="nav-link settings-link {% if current_page == 'settings' %}active{% endif %}" href="{{ url_for('settings_page') }}"><span class="nav-glyph">⚙</span><span>Settings</span></a>
+      <div class="sidebar-footer"><span class="footer-avatar">LW</span><span><strong>Local session</strong><small>Private by default</small></span></div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <button class="mobile-menu icon-button" type="button" data-menu-toggle aria-label="Open navigation" aria-expanded="false">☰</button>
+        <div class="breadcrumbs"><span class="crumb-root">Workspace</span><span class="crumb-slash">/</span><span class="crumb-current">{% block section_name %}Overview{% endblock %}</span></div>
+        <div class="topbar-actions">
+          <span class="connection-state"><span class="local-indicator"></span><span>Local</span></span>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme" title="Toggle color theme"><span aria-hidden="true">◐</span></button>
+          <a class="topbar-help" href="{{ url_for('settings_page') }}">Help &amp; settings</a>
+          <span class="user-chip" title="Local session">LW</span>
+        </div>
+      </header>
+      <main class="main-content" id="main-content">
+        {% block content %}{% endblock %}
+      </main>
+      <footer class="page-footer"><span>LogWhisper <span class="muted">· Local log analysis</span></span><span>Nothing leaves this machine</span></footer>
+    </div>
+  </div>
+  <div class="sidebar-backdrop" data-menu-close></div>
+  <div class="toast-region" role="status" aria-live="polite" data-toast></div>
+</body>
+</html>

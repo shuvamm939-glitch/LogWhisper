@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from collections import Counter
 from pathlib import Path
 
 from . import __version__
@@ -109,7 +110,11 @@ def _combine(results):
     combined = Analysis(f"{len(results)} input files")
     for result in results:
         combined.lines += result.lines
+        combined.scanned_lines += result.scanned_lines
         combined.severity_counts.update(result.severity_counts)
+        combined.activity_counts.update(result.activity_counts)
+        for key, counts in result.group_severities.items():
+            combined.group_severities.setdefault(key, Counter()).update(counts)
         for key, group in result.groups.items():
             current = combined.groups.get(key)
             if current is None:

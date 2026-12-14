@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block section_name %}Reports{% endblock %}
+{% block content %}
+<section class="page-heading heading-with-action"><div><div class="eyebrow">EXPORTS</div><h1>Reports</h1><p class="page-subtitle">Review analysis metadata and download a local report.</p></div><a class="button button-primary" href="{{ url_for('analyze_page') }}">＋ New analysis</a></section>
+{% if analyses %}<section class="report-list">{% for item in analyses %}<article class="panel report-card" id="report-{{ item.id }}"><div class="report-main"><span class="report-icon">▤</span><div><h2>{{ item.source }}</h2><p>{{ item.generated_at }} <span>·</span> {{ '{:,}'.format(item.scanned_lines) }} scanned <span>·</span> {{ '{:,}'.format(item.matched_lines) }} matched</p></div></div><div class="report-stats"><span><strong>{{ item.severity_counts.get('ERROR', 0) + item.severity_counts.get('CRITICAL', 0) }}</strong> errors</span><span><strong>{{ item.error_groups|length }}</strong> patterns</span></div><div class="report-actions"><a href="{{ url_for('report_preview', analysis_id=item.id) }}" class="button button-quiet" target="_blank" rel="noreferrer">Metadata</a><div class="download-group" aria-label="Download report formats">{% for fmt in ['txt', 'json', 'html'] %}<a class="format-link" href="{{ url_for('download_report', analysis_id=item.id, format_name=fmt) }}" download>{{ fmt|upper }}</a>{% endfor %}</div></div></article>{% endfor %}</section>
+<p class="retention-note">Recent analyses are held in memory for this server session and are cleared when the app restarts.</p>
+{% else %}<section class="empty-state panel"><div class="empty-icon">▤</div><h2>No reports yet</h2><p>Reports become available as soon as you analyze a log file. Download them as TXT, JSON, or HTML.</p><a class="button button-primary" href="{{ url_for('analyze_page') }}">Start an analysis</a></section>{% endif %}
+{% endblock %}

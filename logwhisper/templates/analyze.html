@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Analyze logs{% endblock %}
+{% block section_name %}Analyze logs{% endblock %}
+{% block content %}
+<section class="page-heading"><div><div class="eyebrow">ANALYSIS WORKSPACE</div><h1>Analyze logs</h1><p class="page-subtitle">Choose a local log file and narrow the results with filters.</p></div></section>
+<div class="analyze-layout">
+  <section class="panel upload-panel">
+    <div class="panel-heading"><div><h2>New analysis</h2><p>Your file is processed locally and removed when analysis finishes.</p></div><span class="private-chip"><i class="local-indicator"></i>Private</span></div>
+    <form data-analysis-form>
+      <div class="drop-zone" data-drop-zone tabindex="0" role="button" aria-label="Choose a log file">
+        <input class="file-input" type="file" name="file" accept=".log,.txt,.json,text/plain,application/json" data-file-input tabindex="-1" aria-hidden="true">
+        <span class="upload-glyph" aria-hidden="true">↑</span><strong data-file-label>Drop a log file here, or <span class="browse-link">browse</span></strong>
+        <span class="drop-hint">.log, .txt, or .json · Max {{ max_upload_mb }} MB</span>
+      </div>
+      <div class="form-section-heading"><span>FILTERS</span><span class="muted">Optional</span></div>
+      <div class="filter-grid">
+        <label class="field-label span-two">Keyword <input type="search" name="keyword" placeholder="e.g. connection timeout"></label>
+        <label class="field-label">Error type <input type="text" name="error_type" placeholder="e.g. TimeoutError"></label>
+        <div class="field-label">Severity <details class="severity-picker"><summary>Choose severities <span aria-hidden="true">⌄</span></summary><div class="severity-options">{% for severity in severities %}<label><input type="checkbox" name="severity" value="{{ severity }}"><span class="severity-dot {{ severity|lower }}"></span>{{ severity|title }}</label>{% endfor %}</div></details></div>
+        <label class="field-label">From date <input type="date" name="from_date"></label>
+        <label class="field-label">To date <input type="date" name="to_date"></label>
+      </div>
+      <div class="form-footer"><span class="muted">A scan runs locally. Progress is shown while it processes.</span><button class="button button-primary" type="submit" data-submit-button><span>Start analysis</span><span aria-hidden="true">→</span></button></div>
+    </form>
+  </section>
+  <aside class="panel side-info-panel"><div class="eyebrow">WHAT TO EXPECT</div><h3>Useful signal, less noise.</h3><ul class="feature-list"><li><span class="feature-mark">01</span><span><strong>Recurring patterns</strong><small>Repeated messages are grouped by normalized fingerprint.</small></span></li><li><span class="feature-mark">02</span><span><strong>Actionable context</strong><small>Inspect timestamps, severity, samples, and stack traces.</small></span></li><li><span class="feature-mark">03</span><span><strong>Portable reports</strong><small>Export the result as TXT, JSON, or HTML.</small></span></li></ul><div class="side-info-note">No logs are uploaded to a remote service. Temporary upload files are deleted after each scan.</div></aside>
+</div>
+<section class="panel progress-panel" data-progress-panel hidden><div class="progress-top"><span class="spinner" aria-hidden="true"></span><div><strong data-progress-title>Analyzing locally…</strong><p data-progress-message>Scanning and grouping events. Large files may take a moment.</p></div></div><div class="progress-track"><span></span></div></section>
+<div class="notice notice-error" role="alert" data-analysis-error hidden></div>
+<section class="analysis-result" data-analysis-result hidden aria-live="polite">
+  <div class="result-header"><div><div class="eyebrow">ANALYSIS COMPLETE</div><h2 data-result-title></h2><p class="page-subtitle" data-result-subtitle></p></div><div class="result-actions"><a class="button button-secondary" data-result-report href="">View reports</a><a class="button button-primary" data-result-explorer href="">Explore errors</a></div></div>
+  <div class="metric-grid result-metrics" data-result-metrics></div>
+  <div class="panel result-patterns"><div class="panel-heading"><div><h2>Recurring patterns</h2><p data-result-pattern-summary></p></div></div><div class="result-pattern-list" data-result-pattern-list></div></div>
+</section>
+{% endblock %}

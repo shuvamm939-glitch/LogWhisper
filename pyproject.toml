@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
 authors = [{ name = "LogWhisper contributors" }]
-dependencies = []
+dependencies = ["Flask>=3.0,<4"]
 
 classifiers = [
   "Development Status :: 4 - Beta",
@@ -33,6 +33,9 @@ logwhisper = "logwhisper.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["logwhisper*"]
+
+[tool.setuptools.package-data]
+logwhisper = ["templates/*.html", "static/css/*.css", "static/js/*.js", "static/*.svg"]
 
 [tool.ruff]
 line-length = 100

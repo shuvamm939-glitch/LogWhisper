@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block section_name %}Settings{% endblock %}
+{% block content %}
+<section class="page-heading"><div><div class="eyebrow">PREFERENCES</div><h1>Settings</h1><p class="page-subtitle">Local behavior, resource limits, and display preferences.</p></div></section>
+<div class="settings-layout">
+  <section class="panel settings-panel"><div class="panel-heading"><div><h2>Appearance</h2><p>Choose a comfortable workspace theme.</p></div></div><div class="setting-row"><div><strong>Color theme</strong><small>Saved in this browser only.</small></div><button class="button button-secondary" type="button" data-theme-toggle>Switch theme</button></div></section>
+  <section class="panel settings-panel"><div class="panel-heading"><div><h2>Resource limits</h2><p>Limits help keep analysis responsive and bounded.</p></div></div><dl class="settings-list"><div><dt>Maximum upload size</dt><dd>{{ max_upload_mb }} MB</dd></div><div><dt>Detailed events retained per analysis</dt><dd>{{ event_limit }}</dd></div><div><dt>Samples per error pattern</dt><dd>{{ sample_limit }}</dd></div><div><dt>Distinct patterns retained</dt><dd>{{ '{:,}'.format(group_limit) }}</dd></div><div><dt>Recent analyses kept in memory</dt><dd>{{ history_limit }}</dd></div></dl></section>
+  <section class="panel settings-panel privacy-panel"><div class="panel-heading"><div><h2>Privacy</h2><p>This interface is designed for local use.</p></div><span class="private-chip"><i class="local-indicator"></i>On device</span></div><ul class="privacy-list"><li>Uploads are stored in an OS temporary directory while being analyzed, then deleted.</li><li>Analysis history is held in server memory and cleared when the process restarts.</li><li>No analytics, remote API, or external asset host is used.</li><li>Credential redaction is heuristic. Review reports before sharing them.</li></ul></section>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Error explorer{% endblock %}
+{% block section_name %}Error explorer{% endblock %}
+{% block content %}
+<section class="page-heading heading-with-action"><div><div class="eyebrow">INVESTIGATION</div><h1>Error explorer</h1><p class="page-subtitle">Search recurring patterns and inspect representative log context.</p></div><a class="button button-primary" href="{{ url_for('analyze_page') }}">＋ New analysis</a></section>
+{% if data %}
+<div class="explorer-context"><span class="context-indicator"></span><strong>{{ data.source }}</strong><span>·</span>{{ '{:,}'.format(data.matched_lines) }} matching events<span>·</span>{{ data.generated_at }}</div>
+<section class="panel explorer-panel">
+  <div class="explorer-toolbar"><label class="search-field"><span aria-hidden="true">⌕</span><input type="search" placeholder="Search patterns or samples…" data-explorer-search aria-label="Search errors"></label><select data-severity-filter aria-label="Filter by severity"><option value="">All severities</option><option>Critical</option><option>Error</option><option>Warning</option></select><span class="result-count" data-result-count>{{ data.error_groups|length }} patterns</span></div>
+  <div class="error-list" data-error-list>
+    {% for group in data.error_groups %}<details class="error-item" data-severity="{{ group.severity|lower }}" data-severities="{{ group.severity_counts.keys()|join(',')|lower }}" data-search-text="{{ (group.error_type ~ ' ' ~ group.fingerprint ~ ' ' ~ (group.samples|join(' ')))|lower }}">
+      <summary class="error-summary"><span class="expand-chevron" aria-hidden="true">›</span><span class="severity-badge {{ group.severity|lower }}">{{ group.severity|title }}</span><span class="error-summary-main"><strong>{{ group.error_type }}</strong><code>{{ group.fingerprint }}</code></span><span class="occurrence-count">{{ '{:,}'.format(group.count) }}<small>occurrences</small></span><span class="summary-time">{{ group.last_seen or 'Time unknown' }}</span></summary>
+      <div class="error-details"><div class="detail-meta"><span>First seen <strong>{{ group.first_seen or '—' }}</strong></span><span>Last seen <strong>{{ group.last_seen or '—' }}</strong></span><span>Severity <strong>{{ group.severity_summary|join(', ') }}</strong></span><span>Pattern <strong>{{ group.fingerprint }}</strong></span></div><h3>Representative samples</h3>{% for sample in group.samples %}<pre class="log-sample">{{ sample }}</pre>{% endfor %}</div>
+    </details>{% endfor %}
+  </div>
+  {% if data.group_limit_reached %}<p class="limit-note">Additional unique patterns were combined after the configured retention limit.</p>{% endif %}
+  {% if data.events_truncated %}<p class="limit-note">The event detail list is capped; {{ data.events_truncated }} further matching event(s) were not retained.</p>{% endif %}
+  <div class="empty-inline" data-explorer-empty {% if data.error_groups %}hidden{% endif %}>No error or warning patterns were found. Run an analysis with different filters to see events here.</div>
+</section>
+{% else %}<section class="empty-state panel"><div class="empty-icon">⌕</div><h2>No analysis to explore yet</h2><p>Run an analysis to see recurring error patterns, counts, timestamps, and stack samples here.</p><a class="button button-primary" href="{{ url_for('analyze_page') }}">Analyze logs</a></section>{% endif %}
+{% endblock %}

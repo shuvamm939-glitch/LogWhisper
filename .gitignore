@@ -8,5 +8,6 @@ venv/
 build/
 dist/
 *.log
+!examples/*.log
 *.report
 .coverage

@@ -134,9 +134,12 @@ class ErrorGroup:
 class Analysis:
     source: str
     lines: int = 0
+    scanned_lines: int = 0
     severity_counts: Counter[str] = field(default_factory=Counter)
     groups: dict[str, ErrorGroup] = field(default_factory=dict)
     events: list[Event] = field(default_factory=list)
+    activity_counts: Counter[str] = field(default_factory=Counter)
+    group_severities: dict[str, Counter[str]] = field(default_factory=dict)
     event_limit: int = 1000
     sample_limit: int = 3
     group_limit: int = 10000
@@ -144,6 +147,9 @@ class Analysis:
     def consume(self, event: Event) -> None:
         self.lines += 1
         self.severity_counts[event.severity] += 1
+        if event.timestamp:
+            bucket = event.timestamp[:13] if len(event.timestamp) >= 13 else event.timestamp[:10]
+            self.activity_counts[bucket] += 1
         if event.severity in {"CRITICAL", "ERROR", "WARNING"}:
             key = fingerprint(event.message)
             group = self.groups.get(key)
@@ -156,6 +162,7 @@ class Analysis:
                 else:
                     group = self.groups[key] = ErrorGroup(key, error_type(event.message))
             group.add(event, self.sample_limit)
+            self.group_severities.setdefault(key, Counter())[event.severity] += 1
         if len(self.events) < self.event_limit:
             self.events.append(event)
 
@@ -206,10 +213,17 @@ def analyze(
     date_to: str | None = None,
     event_limit: int = 1000,
     sample_limit: int = 3,
+    group_limit: int = 10000,
 ) -> Analysis:
-    result = Analysis(redact(path.name), event_limit=event_limit, sample_limit=sample_limit)
+    result = Analysis(
+        redact(path.name),
+        event_limit=event_limit,
+        sample_limit=sample_limit,
+        group_limit=group_limit,
+    )
     lower_keyword = keyword.casefold() if keyword else None
     for event in iter_events(path):
+        result.scanned_lines += 1
         if severities and event.severity not in severities:
             continue
         if lower_keyword and lower_keyword not in event.message.casefold():
